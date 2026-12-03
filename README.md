@@ -8,7 +8,11 @@ An agent pays for an API call. The payment settles, but the connection drops bef
 
 An Agent ID holder can buy a block brief for **0.01 USDT** plus BNB network fees. Open the pilot, connect your Agent ID wallet or enter its address to prepare an Agentic Wallet preview, and save the private recovery pass before paying. If the response is lost, use the same pass to recover the original brief without another payment. [Open the live pilot](https://claimcheck.169-58-115-240.sslip.io/)
 
+To try recovery in a fresh browser, open the pilot, choose **Receipts → Restore a pass**, import your saved file and choose **Recover result**. You can report which step worked or share your public settlement transaction hash. Keep the pass private because it grants access to the paid result.
+
 The Claimcheck contract is `0xe6Fe910c98CF77fc64C0BF3B638A10fe15bf0798` on chain 56. BscScan verified the published Solidity source as an exact match. [Verified contract](https://bscscan.com/address/0xe6Fe910c98CF77fc64C0BF3B638A10fe15bf0798#code) · [Deployment transaction](https://bscscan.com/tx/0xf63dd5d0c0506500f9f2ca2f5d145a2e3150089bff51c5d56a29446ba3667658)
+
+**Contract permissions.** The contract has zero administrative roles. The price, merchant, payment token and Agent ID registry are fixed at deployment. Its sole state-changing function, `settle`, checks the calling wallet's Agent ID and transfers the fixed price directly from that buyer to the merchant. The merchant runs the API and stores the original response bytes.
 
 ## Run locally
 
