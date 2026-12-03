@@ -7,6 +7,7 @@ import { keccak256, toUtf8Bytes } from 'ethers';
 import { startApp } from '../server/main.mjs';
 import { ROOT } from '../server/chain.mjs';
 import { checkWalletBrowser } from '../tests/wallet-browser.mjs';
+import { checkOperatorBrowser } from '../tests/operator-browser.mjs';
 
 const tempRoot=path.resolve(os.tmpdir());
 const temp=await fs.mkdtemp(path.join(tempRoot,'claimcheck-browser-'));
@@ -115,6 +116,7 @@ try {
   await fresh.screenshot({path:path.join(shots,'mobile-recovery.png'),fullPage:true});
   assert.deepEqual(errors,[]);
   await checkWalletBrowser(browser,temp);
+  await checkOperatorBrowser(browser,temp);
   console.log('PASS · actual socket loss, same order after refresh, private pass in a fresh browser, zero wallet or write requests during recovery, one token transfer, matching response bytes, valid and altered receipts, normal delivery, mobile layout.');
 } finally {
   try { if(browser)await browser.close(); } finally {
