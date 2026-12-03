@@ -4,6 +4,12 @@ An agent pays for an API call. The payment settles, but the connection drops bef
 
 [Watch the 34-second recorded demonstration](./demo/claimcheck-demo.mp4)
 
+## BNB Smart Chain mainnet pilot
+
+An Agent ID holder can buy a block brief for **0.01 USDT** plus BNB network fees. Open the pilot, connect your Agent ID wallet or enter its address to prepare an Agentic Wallet preview, and save the private recovery pass before paying. If the response is lost, use the same pass to recover the original brief without another payment. [Open the live pilot](https://claimcheck.169-58-115-240.sslip.io/)
+
+The Claimcheck contract is `0xe6Fe910c98CF77fc64C0BF3B638A10fe15bf0798` on chain 56. BscScan verified the published Solidity source as an exact match. [Verified contract](https://bscscan.com/address/0xe6Fe910c98CF77fc64C0BF3B638A10fe15bf0798#code) · [Deployment transaction](https://bscscan.com/tx/0xf63dd5d0c0506500f9f2ca2f5d145a2e3150089bff51c5d56a29446ba3667658)
+
 ## Run locally
 
 Use Node.js 20.18 or newer and npm. On Windows, double-click **Start Claimcheck.cmd**. It opens the local workbench and reuses an existing instance. For a terminal launch, run these commands in this directory.

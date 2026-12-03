@@ -16,7 +16,7 @@ Environment=HOST=127.0.0.1
 Environment=PORT=4338
 StateDirectory=claimcheck
 StateDirectoryMode=0700
-ExecStart=/usr/bin/node /opt/claimcheck/current/server/main.mjs
+ExecStart=/usr/bin/node server/main.mjs
 Restart=on-failure
 RestartSec=5
 NoNewPrivileges=yes
