@@ -1,0 +1,34 @@
+{
+  "name": "claimcheck-recovery",
+  "version": "0.1.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "engines": { "node": ">=20.18" },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "prestart": "npm run build",
+    "start": "node server/main.mjs",
+    "pretest": "npm run build",
+    "test": "node --test --test-concurrency=1 tests/recovery.test.mjs tests/pilot.test.mjs tests/live.test.mjs tests/release.test.mjs",
+    "pretest:ui": "npm run build",
+    "test:ui": "node scripts/ui-check.mjs",
+    "predeployment": "npm run build",
+    "deployment": "node scripts/deployment.mjs",
+    "agent": "node scripts/agent.mjs",
+    "predemo:record": "npm run build",
+    "demo:record": "node scripts/record-demo.mjs"
+  },
+  "dependencies": {
+    "ethers": "6.15.0",
+    "ganache": "7.9.2",
+    "level": "9.0.0"
+  },
+  "devDependencies": {
+    "@fontsource/dm-sans": "5.2.5",
+    "@fontsource/ibm-plex-mono": "5.2.5",
+    "esbuild": "0.25.12",
+    "playwright-core": "1.57.0",
+    "solc": "0.8.28"
+  }
+}

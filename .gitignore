@@ -1,0 +1,8 @@
+node_modules/
+build/
+.state/
+.env
+*.log
+test-results/
+*.pass.json
+claimcheck-private-*.json

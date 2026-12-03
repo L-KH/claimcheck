@@ -1,0 +1,30 @@
+[Unit]
+Description=Claimcheck BSC merchant API
+Wants=network-online.target
+After=network-online.target
+ConditionPathExists=/etc/claimcheck/production.env
+
+[Service]
+Type=simple
+DynamicUser=yes
+User=claimcheck
+WorkingDirectory=/opt/claimcheck/current
+EnvironmentFile=/etc/claimcheck/production.env
+Environment=CLAIMCHECK_MODE=live
+Environment=CLAIMCHECK_DATA=/var/lib/claimcheck
+Environment=HOST=127.0.0.1
+Environment=PORT=4338
+StateDirectory=claimcheck
+StateDirectoryMode=0700
+ExecStart=/usr/bin/node /opt/claimcheck/current/server/main.mjs
+Restart=on-failure
+RestartSec=5
+NoNewPrivileges=yes
+PrivateTmp=yes
+ProtectSystem=strict
+ProtectHome=yes
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

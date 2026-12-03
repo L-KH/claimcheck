@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Claimcheck deployment review</title><link rel="stylesheet" href="/style.css"></head>
+<body><main><section class="page"><div class="intro"><div><p class="eyebrow">LOCAL OPERATOR</p><h1>Deploy Claimcheck<span>.</span></h1><p class="lead">Review the contract and its network fee before signing in your own wallet.</p></div></div>
+<section class="panel market"><h2>BSC mainnet · chain 56</h2><dl id="terms"></dl><p>The merchant address and order price are permanent. Deployment sends zero BNB as value. The signing wallet pays the network fee.</p>
+<div class="row"><button id="refresh" class="outline">Refresh quote</button><button id="connect" class="outline" disabled>Connect signing wallet</button><button id="review" class="primary" disabled>Review deployment in wallet</button></div><p id="message" role="status" aria-live="polite"></p><a id="tx" class="explorer" hidden target="_blank" rel="noopener noreferrer">View deployment on BscScan ↗</a>
+<details><summary>Check a deployment from wallet history</summary><p>Paste the public transaction hash to check its signer, contract code and merchant terms.</p><div class="row"><label for="hash">Transaction hash</label><input id="hash" placeholder="0x…" autocomplete="off"><button class="outline" id="check">Check transaction</button></div></details></section>
+</section></main><script src="/review.js" defer></script></body></html>
