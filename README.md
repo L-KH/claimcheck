@@ -2,11 +2,13 @@
 
 An agent pays for an API call. The payment settles, but the connection drops before the answer arrives. Claimcheck lets the caller retrieve the original bytes using a saved private pass. Every retry checks the same paid order. A second browser can recover the response with no wallet connected.
 
-[Watch the 34-second recorded demonstration](./demo/claimcheck-demo.mp4)
+[Test recovery without a wallet](https://claimcheck.169-58-115-240.sslip.io/try) or [watch the 34-second recording](./demo/claimcheck-demo.mp4). The interactive test replays a settled local-chain order and recomputes the original response hash in your browser. It uses no funds and makes no wallet requests.
 
 ## BNB Smart Chain mainnet pilot
 
-An Agent ID holder can buy a block brief for **0.01 USDT** plus BNB network fees. Open the pilot, connect your Agent ID wallet or enter its address to prepare an Agentic Wallet preview, and save the private recovery pass before paying. If the response is lost, use the same pass to recover the original brief without another payment. [Open the live pilot](https://claimcheck.169-58-115-240.sslip.io/)
+A tester reported a MetaMask phishing warning when connecting to the public pilot. If your wallet shows that warning, cancel the connection. [MetaMask domain review](https://github.com/MetaMask/eth-phishing-detect/issues/319744)
+
+An Agent ID holder can buy a block brief for **0.01 USDT** plus BNB network fees. **Connect wallet** opens a list of installed wallets. Choosing one requests its public address for the BSC Agent ID check. Token approval and payment each require a separate user action on BSC. The Agentic Wallet address option prepares Binance App previews. Save the private recovery pass before paying. If the response is lost, use the same pass to recover the original brief. [Open the live pilot](https://claimcheck.169-58-115-240.sslip.io/)
 
 To try recovery in a fresh browser, open the pilot, choose **Receipts → Restore a pass**, import your saved file and choose **Recover result**. You can report which step worked or share your public settlement transaction hash. Keep the pass private because it grants access to the paid result.
 

@@ -33,9 +33,11 @@ for (const contracts of Object.values(output.contracts)) {
 await fs.writeFile(path.join(root, 'build/contracts/standard-input.json'),
   JSON.stringify({ language: 'Solidity', sources: { 'contracts/Claimcheck.sol': sources['contracts/Claimcheck.sol'] }, settings }, null, 2));
 await build({
-  absWorkingDir: root, entryPoints: ['web/app.js','web/style.css'], bundle: true, minify: true,
+  absWorkingDir: root, entryPoints: ['web/app.js','web/try.js','web/style.css'], bundle: true, minify: true,
   format: 'esm', target: 'es2022', outdir: 'build/site', loader: { '.woff2': 'file', '.woff': 'file' },
   assetNames: 'assets/[name]-[hash]', logLevel: 'warning',
 });
-await fs.copyFile(path.join(root, 'web/index.html'), path.join(root, 'build/site/index.html'));
+for (const page of ['index.html', 'try.html']) {
+  await fs.copyFile(path.join(root, 'web', page), path.join(root, 'build/site', page));
+}
 console.log('Built Claimcheck, local fixtures, BscScan compiler input, and web app.');

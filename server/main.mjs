@@ -95,8 +95,8 @@ export async function startApp(options = {}) {
         }
       }
       if (req.method !== 'GET' || route.startsWith('/api/')) throw new HttpError(404,'Unknown route.');
-      const publicFile = route === '/' ? 'index.html' : route.slice(1);
-      const allow = /^(index\.html|app\.js|style\.css|assets\/[A-Za-z0-9_.-]+\.(?:woff2?|png))$/.test(publicFile);
+      const publicFile = route === '/' ? 'index.html' : route === '/try' ? 'try.html' : route.slice(1);
+      const allow = /^(index\.html|try\.html|try\.js|app\.js|style\.css|assets\/[A-Za-z0-9_.-]+\.(?:woff2?|png))$/.test(publicFile);
       if (!allow && publicFile !== 'skill.md') throw new HttpError(404,'Page not found.');
       const file = publicFile === 'skill.md' ? path.join(ROOT,'skill.md') : path.join(ROOT,'build/site',publicFile);
       const data = await fs.readFile(file);

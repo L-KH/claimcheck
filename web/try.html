@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#18281f">
+  <title>Test payment recovery — Claimcheck</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<header class="top"><div class="top-inner">
+  <a class="brand" href="/" aria-label="Claimcheck home"><i class="brand-icon" aria-hidden="true"><b></b></i>Claimcheck</a>
+  <span class="network">Local test-chain replay</span>
+</div></header>
+<main class="page">
+  <div class="intro"><div>
+    <h1>Test payment recovery<span>.</span></h1>
+    <p class="lead">Replay a recorded test payment that settled before its API response was lost. This demo uses a public sample receipt and runs entirely in your browser.</p>
+  </div></div>
+  <div class="workbench">
+    <section class="panel" aria-labelledby="test-title">
+      <h2 id="test-title">The caller lost its response</h2>
+      <p>Recover the original block brief, then try again. Compare the response hash and see how many payments were recorded for this order.</p>
+      <button class="primary" id="sample-recover">Recover sample response</button>
+      <output id="sample-verdict" aria-live="polite"></output>
+      <pre id="sample-body" hidden></pre>
+    </section>
+    <aside class="receipt-wrap"><div class="paper">
+      <div class="paper-top"><span>CLAIMCHECK</span><i class="ticket-logo" aria-hidden="true">/ /</i></div>
+      <h2>Sample receipt</h2>
+      <dl class="receipt-values">
+        <div><dt>Recorded settlement</dt><dd id="sample-block">—</dd></div>
+        <div><dt>Test payment</dt><dd id="sample-amount">—</dd></div>
+        <div><dt>Payments in recording</dt><dd>1</dd></div>
+        <div><dt>Recovery reads this visit</dt><dd id="sample-reads">0</dd></div>
+      </dl>
+      <dl class="receipt-values fingerprints">
+        <div><dt>Reserved hash</dt><dd id="sample-expected">—</dd></div>
+        <div><dt>Recovered hash</dt><dd id="sample-actual">—</dd></div>
+      </dl>
+    </div></aside>
+  </div>
+</main>
+<footer><a href="/">Return to Claimcheck</a><span>Local EVM · 31337</span></footer>
+<script type="module" src="/try.js"></script>
+</body></html>

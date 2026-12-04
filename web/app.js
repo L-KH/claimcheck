@@ -1,9 +1,10 @@
 import { getAddress, hexlify, randomBytes, keccak256, formatUnits, toQuantity } from 'ethers';
 import { checkQuote, checkResult } from '../shared/protocol.mjs';
+import { discoverWallets, installedWallets } from './wallets.js';
 
 const $ = id => document.getElementById(id);
 const pages = ['lab','archive','verify','integration'];
-const model = { market:null, buyer:null, external:false, order:null, busy:false };
+const model = { market:null, buyer:null, wallet:null, external:false, order:null, busy:false };
 const short = (s,n=6) => s ? s.slice(0,n+2) + '…' + s.slice(-4) : '—';
 const stampTime = t => new Date(t).toLocaleTimeString([], {hour:'2-digit',minute:'2-digit',second:'2-digit'});
 const quantity = () => formatUnits(model.market.price,model.market.decimals) + ' ' + model.market.symbol;
@@ -91,21 +92,51 @@ async function selectBuyer(address,external){
   model.buyer=wallet.buyer;model.external=external;if(model.order){model.order.external=external;save();}render();
 }
 async function currentWallet(){
-  const wallet=window.ethereum;
-  if(!wallet)throw new Error('Use your Agentic Wallet address or enable an injected wallet.');
+  const wallet=model.wallet?.provider;
+  if(!wallet || model.wallet.account!==model.buyer)throw new Error('Choose Connect wallet and select the wallet that owns this order.');
   const network=await wallet.request({method:'eth_chainId'});
-  if(BigInt(network)!==BigInt(model.market.chainId))throw new Error('Select BNB Smart Chain in your wallet first.');
+  if(BigInt(network)!==BigInt(model.market.chainId))throw new Error('Select BNB Smart Chain (chain 56) in '+model.wallet.name+' before reviewing payment.');
   return wallet;
+}
+function showWalletChoices(){
+  const choices=installedWallets();
+  const buttons=choices.map(choice=>{
+    const button=elem('button',choice.name,'outline');
+    button.type='button';
+    button.onclick=()=>run(()=>connectWallet(choice));
+    return button;
+  });
+  $('wallet-list').replaceChildren(...buttons);
+  $('wallet-instruction').textContent=choices.length?'Choose the installed wallet whose address you want to share.':'No browser wallet was detected. You can test recovery without a wallet.';
+}
+async function connectWallet(choice){
+  $('wallet-status').textContent='Waiting for '+choice.name+'…';
+  try{
+    const accounts=await choice.provider.request({method:'eth_requestAccounts'});
+    if(!Array.isArray(accounts)||!accounts.length)throw new Error('The wallet did not share an address.');
+    await selectBuyer(accounts[0],false);
+    model.wallet={...choice,account:getAddress(accounts[0])};
+    $('wallet-status').textContent='Agent ID confirmed for '+short(accounts[0])+'.';
+    $('wallet-picker').hidden=true;
+  }catch(error){
+    const message=Number(error?.code)===4001?'Connection cancelled. No payment was requested.':
+      Number(error?.code)===-32002?'A request is already open in '+choice.name+'.':error?.message||'The wallet connection could not be confirmed.';
+    $('wallet-status').textContent=message;
+  }
 }
 async function liveAction(){
   const o=await reserve();
   if(o.attempted || o.proof || o.chainStatus==='settled')return recover();
+  checkQuote(o.quote,model.market,o.id,o.buyer,o.key);
   if(model.external){o.attempted=true;o.stage='external';$('external-txs').open=true;note('Transaction previews ready. Confirm each operation in the Binance App.');return;}
   const wallet=await currentWallet();
   const accounts=await wallet.request({method:'eth_accounts'});
   if(!accounts.some(a=>getAddress(a)===o.buyer))throw new Error('Reconnect the Agent ID wallet that owns this order.');
   const status=await api(orderPath('status'),{key:o.key});
   if(status.state==='settled')return recover();
+  const send=({to,data,value})=>wallet.request({method:'eth_sendTransaction',params:[{
+    chainId:toQuantity(model.market.chainId),from:o.buyer,to,data,value
+  }]});
   const {allowance}=await api('/api/wallet?address='+o.buyer);
   if(BigInt(allowance)<BigInt(model.market.price)){
     if(o.approvalPending && o.approvalTx){
@@ -115,13 +146,13 @@ async function liveAction(){
       return;
     }
     o.approvalPending=true;save();
-    try{o.approvalTx=await wallet.request({method:'eth_sendTransaction',params:[{chainId:toQuantity(model.market.chainId),from:o.buyer,...o.quote.approve}]});note('Exact token approval submitted. Click again to check allowance.');}
+    try{o.approvalTx=await send(o.quote.approve);note('Exact token approval submitted. Click again to check allowance.');}
     catch(e){o.approvalPending=false;save();throw e;}
     return;
   }
   if(!o.reviewed){o.reviewed=true;note('Allowance confirmed. Review the merchant and price, then confirm payment.');return;}
   o.attempted=true;o.stage='submitted';note('Requesting wallet confirmation for this order.');
-  try{o.txHash=await wallet.request({method:'eth_sendTransaction',params:[{chainId:toQuantity(model.market.chainId),from:o.buyer,...o.quote.settle}]});note('Settlement submitted. Use read-only recovery to check finality.');}
+  try{o.txHash=await send(o.quote.settle);note('Settlement submitted. Use read-only recovery to check finality.');}
   catch(e){if(e.code===4001){o.attempted=false;o.stage='prepared';note('Wallet confirmation was declined.');}
     else{o.stage='uncertain';note('Wallet returned an uncertain outcome. This order was retained.');}throw e;}
 }
@@ -154,7 +185,7 @@ async function restore(file){
   const existing=listOrders().find(o=>o.id===p.orderId);
   model.order=existing??{id:p.orderId,key:p.key,buyer:p.buyer,created:Date.parse(req.order.createdAt),events:[],reads:0};
   Object.assign(model.order,{quote:req.order,chainStatus:req.state,paidBlock:req.paidBlock,txHash:req.txHash??existing?.txHash,stage:existing?.proof?'delivered':'uncertain',attempted:true});
-  model.buyer=p.buyer;model.external=model.order.external??(model.market.mode==='live'&&!window.ethereum);note('Private recovery pass restored.');location.hash='lab';
+  model.buyer=p.buyer;model.external=model.order.external??false;note('Private recovery pass restored.');location.hash='lab';
 }
 async function readFile(file){
   if(!file||file.size>96*1024)throw new Error('Choose a JSON file below 96 KB.');
@@ -181,6 +212,12 @@ function render(){
   $('holder').textContent=demo?'Local Agent ID holder':model.buyer?'Agent ID holder':'Connect Agent ID';
   $('holder-detail').textContent=short(model.buyer);
   $('wallet-panel').hidden=demo;
+  $('wallet-price').textContent=quantity();
+  $('connect').disabled=model.busy;
+  $('connect').textContent=model.wallet&&model.wallet.account===model.buyer&&!model.external?'Connected · '+model.wallet.name:'Connect wallet';
+  $('connect').setAttribute('aria-expanded',String(!$('wallet-picker').hidden));
+  $('use-address').disabled=model.busy;
+  for(const button of $('wallet-list').children)button.disabled=model.busy;
   $('route-badge').textContent=state;
   $('order-state').textContent=o?.quote?'Reserved':'Ready';
   $('ledger-state').textContent=settled?'Confirmed':attempted?'Unconfirmed':'Waiting';
@@ -233,7 +270,7 @@ function render(){
     const rows=listOrders().map(item=>{
       const row=elem('div',null,'archive-row'), info=elem('div');
       info.append(elem('strong',m.service+' · '+short(item.id)),elem('small',new Date(item.created).toLocaleString()+'  /  '+(item.proof?'Delivered':'Open order')));
-      const b=elem('button','Open order','outline');b.disabled=model.busy;b.onclick=()=>{model.order=item;model.buyer=item.buyer;model.external=item.external??(m.mode==='live'&&!window.ethereum);save();location.hash='lab';render();};row.append(info,b);return row;
+      const b=elem('button','Open order','outline');b.disabled=model.busy;b.onclick=()=>{model.order=item;model.buyer=item.buyer;model.external=item.external??false;save();location.hash='lab';render();};row.append(info,b);return row;
     });$('archive-list').replaceChildren(...(rows.length?rows:[elem('p','No orders saved in this browser. Run a payment in the recovery lab or restore a private pass.')]));
   }
   if(page==='integration'){
@@ -250,8 +287,21 @@ $('primary').onclick=()=>run(async()=>{
 $('secondary').onclick=()=>run(inspect);$('review-same').onclick=()=>run(reviewSame);$('next-order').onclick=startNew;$('save-pass').onclick=exportPass;
 $('reserve-pass').onclick=()=>run(async()=>{await reserve();exportPass();});
 $('export-result').onclick=()=>download('claimcheck-receipt-'+model.order.id.slice(2,10)+'.json',model.order.proof);
-$('connect').onclick=()=>run(async()=>{const w=await currentWallet();const a=await w.request({method:'eth_requestAccounts'});if(!a.length)throw new Error('No wallet selected.');await selectBuyer(a[0],false);});
-$('use-address').onclick=()=>run(()=>selectBuyer($('agent-address').value.trim(),true));
+$('connect').onclick=()=>{
+  const picker=$('wallet-picker');
+  picker.hidden=!picker.hidden;
+  $('connect').setAttribute('aria-expanded',String(!picker.hidden));
+  if(!picker.hidden){
+    $('wallet-status').textContent='';
+    discoverWallets(showWalletChoices);
+    showWalletChoices();
+  }
+};
+$('use-address').onclick=()=>run(async()=>{
+  await selectBuyer($('agent-address').value.trim(),true);
+  model.wallet=null;
+  $('wallet-picker').hidden=true;
+});
 $('copy-previews').onclick=()=>run(async()=>{await navigator.clipboard.writeText($('tx-previews').textContent);notify('Transaction previews copied.');});
 $('restore-file').onchange=e=>run(async()=>{try{await restore(e.target.files[0]);}finally{e.target.value='';}});
 $('proof-file').onchange=e=>run(async()=>{try{$('proof').value=JSON.stringify(await readFile(e.target.files[0]),null,2);$('proof-verdict').textContent='';}finally{e.target.value='';}});
@@ -269,7 +319,7 @@ async function init(){
     const active=localStorage.getItem(marketKey()+'active');
     model.order=listOrders().find(o=>o.id===active)??null;
     if(model.order)model.buyer=model.order.buyer;
-    model.external=model.order?.external??(model.market.mode==='live' && !window.ethereum);
+    model.external=model.order?.external??false;
     render();
   }catch(e){$('network-label').textContent='Unavailable';notify('Workspace unavailable. '+e.message);}
 }

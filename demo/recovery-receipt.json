@@ -1,0 +1,14 @@
+{
+  "schema": "claimcheck/v1",
+  "chainId": 31337,
+  "registry": "0xCfEB869F69431e42cdB54A4F4f105C19C080A601",
+  "agent": "0xFFcf8FDEE72ac11b5c542428B35EEF5769C409f0",
+  "orderId": "0x78900dfa5788ffee2e76940ffddbf8523677106fa916e6fbaf410fed7ab6f019",
+  "merchant": "0x22d491Bde2303f2f43325b2108D26f1eAbA1e32b",
+  "token": "0x5b1869D9A4C187F2EAa108f3062412ecf0526b24",
+  "amount": "10000000000000000",
+  "paidBlock": 5,
+  "claimHash": "0x2a90eecf3d546f9712355a5749409b7b8c1b9cc4c6ed3b6a7c7675c61b39c3d5",
+  "resultHash": "0x398d400f567a266deae83b13430293588910bbdf027c949b904b570719ade17e",
+  "resultBody": "{\n  \"product\": \"Block brief\",\n  \"network\": \"Local EVM\",\n  \"chainId\": 31337,\n  \"height\": 3,\n  \"hash\": \"0x09c1d23476339026ba56e4599b8ca97f29c23a99a20880e532c44f76788a68aa\",\n  \"parentHash\": \"0xb1ec3ad16274d9126debba5d3f4a7282cca02541e53c218be178f6319646e806\",\n  \"timestamp\": \"2026-12-04T11:44:39.000Z\",\n  \"gasUsed\": \"441604\",\n  \"gasLimit\": \"30000000\",\n  \"utilizationBps\": 147\n}"
+}

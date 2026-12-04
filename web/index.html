@@ -6,8 +6,22 @@
 <span class="network"><i></i><span id="network-label">Connecting…</span></span></div></header>
 <main>
 <section id="lab" class="page">
-<div class="intro"><div><p class="eyebrow">PAYMENT RECOVERY</p><h1>Recovery lab<span>.</span></h1><p class="lead">Recover a paid API response using its original order.</p></div><div class="identity"><i class="id-mark" aria-hidden="true">ID</i><div><strong id="holder">Agent identity</strong><span id="holder-detail">Checking network…</span></div></div></div>
-<section class="wallet-panel panel" id="wallet-panel" hidden><div><h2>Pay with an Agent ID wallet</h2><p>Use an injected wallet or enter your own Agentic Wallet address to prepare a Binance App preview.</p></div><div class="row"><button id="connect">Connect wallet</button><label class="sr" for="agent-address">Your Agentic Wallet address</label><input id="agent-address" placeholder="Your wallet address · 0x…" autocomplete="off"><button id="use-address" class="outline">Use Agentic Wallet</button></div></section>
+<div class="intro"><div><p class="eyebrow">PAYMENT RECOVERY</p><h1>Recovery lab<span>.</span></h1><p class="lead">Recover a paid API response using its original order.</p><a class="outline test-link" href="/try">Test recovery without a wallet →</a></div><div class="identity"><i class="id-mark" aria-hidden="true">ID</i><div><strong id="holder">Agent identity</strong><span id="holder-detail">Checking network…</span></div></div></div>
+<section class="wallet-panel panel" id="wallet-panel" hidden>
+  <h2>Pay with an Agent ID wallet</h2>
+  <p>Each live order costs <span id="wallet-price"></span> plus BNB network fees. Connecting shares your public address to check your Agent ID.</p>
+  <p class="wallet-advisory">A tester reported a MetaMask phishing warning on the public Claimcheck pilot. If you see it, cancel the connection. <a href="https://github.com/MetaMask/eth-phishing-detect/issues/319744" target="_blank" rel="noopener noreferrer">View the review request ↗</a></p>
+  <div class="row"><button id="connect" aria-controls="wallet-picker" aria-expanded="false">Connect wallet</button></div>
+  <div id="wallet-picker" hidden>
+    <p id="wallet-instruction">Choose the installed wallet whose address you want to share.</p>
+    <div class="row" id="wallet-list" aria-labelledby="wallet-instruction"></div>
+    <p id="wallet-status" role="status"></p>
+  </div>
+  <details id="agentic-option"><summary>Use an Agentic Wallet address</summary>
+    <p>Enter your public address to check eligibility and prepare transaction previews for the Binance App.</p>
+    <div class="row"><label class="sr" for="agent-address">Your Agentic Wallet address</label><input id="agent-address" placeholder="Your public address · 0x…" autocomplete="off"><button id="use-address" class="outline">Use Agentic Wallet</button></div>
+  </details>
+</section>
 <div class="workbench">
 <div class="lab-main">
 <section class="route-card" aria-labelledby="route-title"><div class="route-head"><div><p class="eyebrow on-dark">SETTLEMENT TRACE</p><h2 id="route-title">Payment route</h2></div><span id="route-badge" class="badge">Standby</span></div>

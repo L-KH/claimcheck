@@ -98,6 +98,7 @@ try {
   await promisify(execFile)(process.env.FFMPEG_PATH||'ffmpeg',['-y','-hide_banner','-loglevel','error','-f','concat','-safe','1',
     '-i','frames.ffconcat','-an','-c:v','libx264','-preset','veryfast','-crf','20','-vf','scale=1440:960',
     '-pix_fmt','yuv420p','-movflags','+faststart',output],{cwd:temp,timeout:150000});
+  await fs.copyFile(receiptFile, path.join(ROOT, 'demo', 'recovery-receipt.json'));
   console.log('Recorded two isolated browsers and verified the receipt. '+output);
 } finally {
   try{if(browser)await browser.close();}finally{
