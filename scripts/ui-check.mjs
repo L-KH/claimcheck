@@ -115,6 +115,8 @@ try {
   assert.ok(await fresh.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await fresh.screenshot({path:path.join(shots,'mobile-recovery.png'),fullPage:true});
   assert.deepEqual(errors,[]);
+  await a.close();await b.close();
+  await app.close();app=null;
   await checkWalletBrowser(browser,temp);
   await checkOperatorBrowser(browser,temp);
   console.log('PASS · actual socket loss, same order after refresh, private pass in a fresh browser, zero wallet or write requests during recovery, one token transfer, matching response bytes, valid and altered receipts, normal delivery, mobile layout.');

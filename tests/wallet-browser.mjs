@@ -24,6 +24,7 @@ export async function checkWalletBrowser(browser,stateDir) {
     assert.equal(JSON.parse(await replayPage.locator('#sample-body').innerText()).chainId,31337);
     assert.equal(await replayPage.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
     assert.deepEqual(replayErrors,[]);assert.deepEqual(apiRequests,[]);
+    await replay.close();
 
     const external=await browser.newContext();contexts.push(external);
     const commandPage=await external.newPage();
@@ -45,6 +46,7 @@ export async function checkWalletBrowser(browser,stateDir) {
     await commandPage.reload();
     await commandPage.locator('#external-txs').waitFor({state:'visible'});
     assert.equal(await token.balanceOf(merchant),0n);
+    await external.close();
 
     const injected=await browser.newContext();contexts.push(injected);
     const page=await injected.newPage(), sent=[], requested=[], otherRequests=[];
@@ -120,6 +122,7 @@ export async function checkWalletBrowser(browser,stateDir) {
     assert.equal(sent.length,2);
     assert.equal(await token.balanceOf(merchant),price);
     assert.deepEqual(otherRequests,[]);
+    await injected.close();
 
     const legacy=await browser.newContext();contexts.push(legacy);
     const legacyPage=await legacy.newPage();
